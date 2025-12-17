@@ -1,8 +1,9 @@
 ifeq ($(OS), Windows_NT)
-	RM = del /F /Q
+	#WINDOWS USE THESE DEFINITIONS
+	RM = -rm -f
 	SLASH = \\
 	SWALLOW_OUTPUT = >nul 2>nul
-	TOOLCHAIN = $(ECO_TOOLCHAIN)$(SLASH)bin$(SLASH)
+	TOOLCHAIN = $(ECO_TOOLCHAIN)$(SLASH)xpack-aarch64-none-elf-gcc-13.2.1-1.1$(SLASH)bin$(SLASH)
 	TOOL = aarch64-none-elf-
 else
 	#LINUX USE THESE DEFINITIONS
@@ -11,7 +12,7 @@ else
 	SWALLOW_OUTPUT =
 	TOOLCHAIN = $(ECO_TOOLCHAIN)$(SLASH)xpack-aarch64-none-elf-gcc-13.2.1-1.1$(SLASH)bin$(SLASH)
 	TOOL = aarch64-none-elf-
-endif 
+endif
 
 ifeq ($(TARGET), 1)
 OUT_TARGET = lib81589BFED0B84B1194524BEE623E1838.a
@@ -49,7 +50,7 @@ INC = \
 -I $(ECO_FRAMEWORK)$(SLASH)Eco.IPCC.Mailbox1$(SLASH)SharedFiles \
 -I $(ECO_FRAMEWORK)$(SLASH)Eco.InterfaceBus1$(SLASH)SharedFiles \
 -I $(ECO_FRAMEWORK)$(SLASH)Eco.MemoryManager1$(SLASH)SharedFiles \
--I $(ECO_FRAMEWORK)$(SLASH)Eco.FileSystemManagement1$(SLASH)SharedFiles 
+-I $(ECO_FRAMEWORK)$(SLASH)Eco.FileSystemManagement1$(SLASH)SharedFiles
 
 
 # source files.
@@ -64,10 +65,10 @@ OBJ = $(SRC:.c=.o)
 OUT = $(OUT_TARGET)
 OUT_DIR = ..$(SLASH)..$(SLASH)..$(SLASH)BuildFiles$(SLASH)EcoOS$(SLASH)$(ARCH_TARGET)$(SLASH)$(CONFIG_TARGET)
 
- 
+
 # C++ compiler flags (-g -O2 -Wall)
 CCFLAGS = $(CCFLAGS_TARGET) -Wno-missing-braces -march=armv8-a+simd -mtune=cortex-a53 -mstrict-align -fno-tree-loop-vectorize -fno-tree-slp-vectorize -fno-builtin -DECO_OS -DECO_BCM283X -DECO_AARCH64 -DUGUID_UTILITY
- 
+
 # compiler
 GNU = $(TOOLCHAIN)
 CC = $(TOOL)gcc
@@ -81,22 +82,22 @@ endif
 
 # library paths
 LIBS = -lc -lm -lgcc
- 
+
 # compile flags
 LDFLAGS = $(LDFLAGS_TARGET)
- 
+
 .SUFFIXES: .c
 
 all: $(OUT)
 
 .c.o:
 	$(GNU)$(CC) $(INC) $(CCFLAGS) -c $< -o $@
- 
+
 $(OUT): $(OBJ)
-	if not exist $(OUT_DIR) mkdir $(OUT_DIR)
+	mkdir -p $(OUT_DIR)
 	$(CMD_TARGET) $(OUT_DIR)$(SLASH)$(OUT) $(OBJ) $(LDFLAGS)
-	del $(OBJ)
+	rm $(OBJ)
 
 clean:
-	-$(RM) $(OBJ) $(OUT_DIR)$(SLASH)$(OUT)
+	$(RM) $(OBJ) $(OUT_DIR)$(SLASH)$(OUT)
 
